@@ -25,6 +25,20 @@ T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8:
        15: 2.131, 20: 2.086, 30: 2.042}
 PI_NODES = ("pi3", "pi5")
 THROTTLE_WARN_FRACTION = 0.10
+# ALLOW_UNDERVOLTAGE=1 keeps steps that ran with an undervoltage alarm instead of excluding them. The step gets a
+# warning and "undervoltage": 1, and the throttled fraction and minimum clock stay in steps.csv, so the effect can be
+# declared. Use it only when the power supply cannot be fixed: the results then describe the device as powered.
+ALLOW_UNDERVOLTAGE = os.environ.get("ALLOW_UNDERVOLTAGE") == "1"
+
+
+def undervoltage(step, message):
+    """Records an undervoltage observation: invalidates the step, or only warns when ALLOW_UNDERVOLTAGE is set."""
+    if ALLOW_UNDERVOLTAGE:
+        step["undervoltage"] = 1
+        step["warnings"].append(f"{message} (accepted: ALLOW_UNDERVOLTAGE)")
+    else:
+        step["valid"] = False
+        step["reasons"].append(message)
 # A step is saturated when any of these holds. Throughput is NOT one of them: with Poisson arrivals a 30 s step at a
 # low rate holds only ~60 transactions (a count varying by +-13%), completions arrive in bursts (one per block) and
 # the time until the LAST completion includes the latency tail, so throughput reads well below the offered rate
@@ -231,8 +245,7 @@ def analyze_step(step_dir, trim_s):
         step[f"{node}_throttled_frac"] = statistics.fmean(thr)
         step[f"{node}_sd_write_kbs"] = statistics.fmean(fnum(w, "sd_write_kbs"))
         if any(v == 1 for v in uv):
-            step["valid"] = False
-            step["reasons"].append(f"{node}: undervoltage during the step")
+            undervoltage(step, f"{node}: undervoltage during the step")
         if statistics.fmean(thr) > THROTTLE_WARN_FRACTION:
             step["warnings"].append(f"{node}: CPU throttled in {100 * statistics.fmean(thr):.0f}% of the samples")
 
@@ -270,8 +283,7 @@ def analyze_step(step_dir, trim_s):
     if os.path.exists(uv_path):
         for node, c in json.load(open(uv_path)).items():
             if c.get("after", 0) > c.get("before", 0):
-                step["valid"] = False
-                step["reasons"].append(f"{node}: {c['after'] - c['before']} undervoltage message(s) in the kernel log")
+                undervoltage(step, f"{node}: {c['after'] - c['before']} undervoltage message(s) in the kernel log")
     return step
 
 
