@@ -199,6 +199,48 @@ Notes for interpreting the results:
 - `analyze.py <results-dir>` can be re-run at any time; `--trim <s>` changes the seconds ignored at both ends.
 - The raw `results/` directory is git-ignored.
 
+### Role rotation: every device in every role
+
+To compare the three devices fairly, each one must play each role. A *configuration* says which device is the
+emergency, hospital and audit peer; the three configurations below form a Latin square, so across them every
+device plays every role once. Since each operation uses one role (`insert` → emergency, `update` → hospital,
+`read` → audit), each operation is measured on all three devices.
+
+| Configuration | emergency (insert) | hospital (update) | audit (read) |
+|---|---|---|---|
+| A | Pi 3 | Pi 5 | Mac |
+| B | Pi 5 | Mac | Pi 3 |
+| C | Mac | Pi 3 | Pi 5 |
+
+The ordering service does not rotate (orderer1 on the Pi 5, orderer2 and orderer3 on the Mac) and Caliper always runs
+on the Mac. Configurations are defined in `network/multi-org/inventory.env`.
+
+```bash
+# once: names of the devices (pi3.example.com, ...) and of the orderers, valid for every configuration
+MODE=distributed ./network/multi-org/network.sh hosts apply
+
+# one configuration: rebuilds the network with the roles moved, then runs and analyzes the whole benchmark
+cd caliper-workspace
+./experiment/run-rotation.sh A        # then B, then C
+```
+
+`network.sh rotate A|B|C` tears the network down (keeping the crypto material), places the roles, and runs `up`,
+`createChannel` and `deployCC`; `network.sh config` shows the current assignment. The peer certificates are valid for
+the device names, so moving a role never needs a new `/etc/hosts`. Results land in
+`caliper-workspace/results/rotation-<A|B|C>/` with a `config.json` that records who played which role.
+
+Options of `run-rotation.sh` (environment variables):
+
+- `REPS`, `DURATION`, `WORKERS`, `WRITE_TPS`, `READ_TPS`, `MIXED_TPS`: repetitions, step length and the rate ladders.
+- `RUN_MIXED=1` also runs the mixed workload, which is skipped by default.
+- `ALLOW_UNDERVOLTAGE=1` keeps steps that ran with an undervoltage alarm instead of excluding them. Each such step
+  carries a warning, and the clock and throttling data stay in `steps.csv`. Use it only when the power supply of a
+  Raspberry Pi cannot be fixed, and declare it.
+
+To plot the results, upload the `rotation-<A|B|C>` folders (or zip files with `config.json` and `steps.csv`) to
+`caliper-workspace/analysis/rotation_charts.ipynb` (detailed figures) or `caliper-workspace/analysis/paper_figures.ipynb`
+(two simple figures for a paper: latency and throughput up to the saturation point, one line per device).
+
 ## Technology Stack
 
 - **Hyperledger Fabric 2.5** — permissioned blockchain platform (Raft ordering, TLS)
