@@ -58,6 +58,7 @@ rtt() {
   echo "images: $(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E 'fabric-(peer|orderer)' | tr '\n' ' ')"
   echo "channel: auditchannel, 3 Raft orderers (1 on pi5, 2 on mac), batch timeout $(grep -m1 BatchTimeout "$HERE/../../network/multi-org/configtx.yaml" | awk '{print $2}'), max message count $(grep -m1 MaxMessageCount "$HERE/../../network/multi-org/configtx.yaml" | awk '{print $2}')"
   echo "endorsement policy: AND('Org1MSP.peer','Org2MSP.peer')"
+  [ -f "$HERE/../rotation-config.json" ] && echo "roles: $(cat "$HERE/../rotation-config.json")"
   echo '```'
 } > "$OUT"
 echo "wrote $OUT"

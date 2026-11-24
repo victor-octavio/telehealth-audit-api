@@ -84,7 +84,8 @@ preflight() {
     uv=$(pi "$node" "journalctl -b -k --no-pager | grep -ciE 'under-?voltage'")
     log "$node: clock offset ${off:-?} ms, undervoltage messages since boot: ${uv:-?}"
   done
-  for n in peer0.org1.example.com peer0.org2.example.com peer0.org3.example.com; do
+  # the peers are reached through the names of the devices, which stay fixed when the roles rotate
+  for n in pi3.example.com pi5.example.com mac.example.com; do
     python3 -c 'import socket,sys; socket.gethostbyname(sys.argv[1])' "$n" 2>/dev/null || { log "ERROR: $n does not resolve (network.sh hosts apply)"; bad=1; }
   done
   [ "$bad" = 0 ] || exit 1
@@ -193,6 +194,8 @@ EOF
 
 preflight
 mkdir -p "$EXP"
+# which device plays which role in this experiment (written by network.sh rotate)
+[ -f "$WS/rotation-config.json" ] && cp "$WS/rotation-config.json" "$EXP/config.json"
 "$HERE/collect-env.sh" "$EXP/environment.md" > /dev/null
 { echo "ops=$OPS"; echo "tps=$TPS_LIST"; echo "duration=$DURATION"; echo "warmup=$WARMUP"; echo "reps=$REPS"
   echo "workers=$WORKERS"; echo "arrivals=$ARRIVALS"; echo "started=$(date -u +%FT%TZ)"; } > "$EXP/params.txt"
