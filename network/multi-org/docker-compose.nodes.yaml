@@ -1,6 +1,7 @@
-# Distributed layout: one profile per node (pi3, pi5, mac). Run on each node with
-#   docker compose --env-file .env --profile <node> up -d
-# network.sh does this for every node. Addresses come from inventory.env.
+# Distributed layout. Every component has its own compose profile (peer1..3, orderer1..3); network.sh starts on each
+# device the profiles of the components that device hosts in the current configuration:
+#   docker compose --env-file .env --profile peer2 --profile orderer1 up -d
+# Addresses come from .nodes.env, which network.sh writes from inventory.env and the configuration.
 
 networks:
   fabric_test:
@@ -18,7 +19,7 @@ services:
   orderer1.example.com:
     container_name: orderer1.example.com
     image: hyperledger/fabric-orderer:2.5
-    profiles: [pi5]
+    profiles: [orderer1]
     working_dir: /root
     command: orderer
     environment:
@@ -50,19 +51,19 @@ services:
       - 7050:7050
       - 7053:7053
     extra_hosts:
-      - "orderer1.example.com:${PI5_HOST}"
-      - "orderer2.example.com:${MAC_HOST}"
-      - "orderer3.example.com:${MAC_HOST}"
-      - "peer0.org1.example.com:${PI3_HOST}"
-      - "peer0.org2.example.com:${PI5_HOST}"
-      - "peer0.org3.example.com:${MAC_HOST}"
+      - "orderer1.example.com:${ORDERER1_HOST}"
+      - "orderer2.example.com:${ORDERER2_HOST}"
+      - "orderer3.example.com:${ORDERER3_HOST}"
+      - "peer0.org1.example.com:${PEER1_HOST}"
+      - "peer0.org2.example.com:${PEER2_HOST}"
+      - "peer0.org3.example.com:${PEER3_HOST}"
     networks:
       - fabric_test
 
   orderer2.example.com:
     container_name: orderer2.example.com
     image: hyperledger/fabric-orderer:2.5
-    profiles: [mac]
+    profiles: [orderer2]
     working_dir: /root
     command: orderer
     environment:
@@ -94,19 +95,19 @@ services:
       - 8050:8050
       - 8053:8053
     extra_hosts:
-      - "orderer1.example.com:${PI5_HOST}"
-      - "orderer2.example.com:${MAC_HOST}"
-      - "orderer3.example.com:${MAC_HOST}"
-      - "peer0.org1.example.com:${PI3_HOST}"
-      - "peer0.org2.example.com:${PI5_HOST}"
-      - "peer0.org3.example.com:${MAC_HOST}"
+      - "orderer1.example.com:${ORDERER1_HOST}"
+      - "orderer2.example.com:${ORDERER2_HOST}"
+      - "orderer3.example.com:${ORDERER3_HOST}"
+      - "peer0.org1.example.com:${PEER1_HOST}"
+      - "peer0.org2.example.com:${PEER2_HOST}"
+      - "peer0.org3.example.com:${PEER3_HOST}"
     networks:
       - fabric_test
 
   orderer3.example.com:
     container_name: orderer3.example.com
     image: hyperledger/fabric-orderer:2.5
-    profiles: [mac]
+    profiles: [orderer3]
     working_dir: /root
     command: orderer
     environment:
@@ -138,19 +139,19 @@ services:
       - 9050:9050
       - 9053:9053
     extra_hosts:
-      - "orderer1.example.com:${PI5_HOST}"
-      - "orderer2.example.com:${MAC_HOST}"
-      - "orderer3.example.com:${MAC_HOST}"
-      - "peer0.org1.example.com:${PI3_HOST}"
-      - "peer0.org2.example.com:${PI5_HOST}"
-      - "peer0.org3.example.com:${MAC_HOST}"
+      - "orderer1.example.com:${ORDERER1_HOST}"
+      - "orderer2.example.com:${ORDERER2_HOST}"
+      - "orderer3.example.com:${ORDERER3_HOST}"
+      - "peer0.org1.example.com:${PEER1_HOST}"
+      - "peer0.org2.example.com:${PEER2_HOST}"
+      - "peer0.org3.example.com:${PEER3_HOST}"
     networks:
       - fabric_test
 
   peer0.org1.example.com:
     container_name: peer0.org1.example.com
     image: hyperledger/fabric-peer:2.5
-    profiles: [pi3]
+    profiles: [peer1]
     working_dir: /root
     command: peer node start
     environment:
@@ -180,19 +181,19 @@ services:
     ports:
       - 7051:7051
     extra_hosts:
-      - "orderer1.example.com:${PI5_HOST}"
-      - "orderer2.example.com:${MAC_HOST}"
-      - "orderer3.example.com:${MAC_HOST}"
-      - "peer0.org1.example.com:${PI3_HOST}"
-      - "peer0.org2.example.com:${PI5_HOST}"
-      - "peer0.org3.example.com:${MAC_HOST}"
+      - "orderer1.example.com:${ORDERER1_HOST}"
+      - "orderer2.example.com:${ORDERER2_HOST}"
+      - "orderer3.example.com:${ORDERER3_HOST}"
+      - "peer0.org1.example.com:${PEER1_HOST}"
+      - "peer0.org2.example.com:${PEER2_HOST}"
+      - "peer0.org3.example.com:${PEER3_HOST}"
     networks:
       - fabric_test
 
   peer0.org2.example.com:
     container_name: peer0.org2.example.com
     image: hyperledger/fabric-peer:2.5
-    profiles: [pi5]
+    profiles: [peer2]
     working_dir: /root
     command: peer node start
     environment:
@@ -222,19 +223,19 @@ services:
     ports:
       - 9051:9051
     extra_hosts:
-      - "orderer1.example.com:${PI5_HOST}"
-      - "orderer2.example.com:${MAC_HOST}"
-      - "orderer3.example.com:${MAC_HOST}"
-      - "peer0.org1.example.com:${PI3_HOST}"
-      - "peer0.org2.example.com:${PI5_HOST}"
-      - "peer0.org3.example.com:${MAC_HOST}"
+      - "orderer1.example.com:${ORDERER1_HOST}"
+      - "orderer2.example.com:${ORDERER2_HOST}"
+      - "orderer3.example.com:${ORDERER3_HOST}"
+      - "peer0.org1.example.com:${PEER1_HOST}"
+      - "peer0.org2.example.com:${PEER2_HOST}"
+      - "peer0.org3.example.com:${PEER3_HOST}"
     networks:
       - fabric_test
 
   peer0.org3.example.com:
     container_name: peer0.org3.example.com
     image: hyperledger/fabric-peer:2.5
-    profiles: [mac]
+    profiles: [peer3]
     working_dir: /root
     command: peer node start
     environment:
@@ -264,11 +265,11 @@ services:
     ports:
       - 11051:11051
     extra_hosts:
-      - "orderer1.example.com:${PI5_HOST}"
-      - "orderer2.example.com:${MAC_HOST}"
-      - "orderer3.example.com:${MAC_HOST}"
-      - "peer0.org1.example.com:${PI3_HOST}"
-      - "peer0.org2.example.com:${PI5_HOST}"
-      - "peer0.org3.example.com:${MAC_HOST}"
+      - "orderer1.example.com:${ORDERER1_HOST}"
+      - "orderer2.example.com:${ORDERER2_HOST}"
+      - "orderer3.example.com:${ORDERER3_HOST}"
+      - "peer0.org1.example.com:${PEER1_HOST}"
+      - "peer0.org2.example.com:${PEER2_HOST}"
+      - "peer0.org3.example.com:${PEER3_HOST}"
     networks:
       - fabric_test

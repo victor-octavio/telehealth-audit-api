@@ -18,7 +18,8 @@ PeerOrgs:
     EnableNodeOUs: true
     Template:
       Count: 1
-      SANS: [localhost, 127.0.0.1]
+      # a peer can run on any device when the roles rotate, so its certificate must be valid for all of them
+      SANS: [localhost, 127.0.0.1, pi3.example.com, pi5.example.com, mac.example.com]
     Users:
       Count: 1
 
@@ -27,7 +28,8 @@ PeerOrgs:
     EnableNodeOUs: true
     Template:
       Count: 1
-      SANS: [localhost, 127.0.0.1]
+      # a peer can run on any device when the roles rotate, so its certificate must be valid for all of them
+      SANS: [localhost, 127.0.0.1, pi3.example.com, pi5.example.com, mac.example.com]
     Users:
       Count: 1
 
@@ -36,6 +38,7 @@ PeerOrgs:
     EnableNodeOUs: true
     Template:
       Count: 1
-      SANS: [localhost, 127.0.0.1]
+      # a peer can run on any device when the roles rotate, so its certificate must be valid for all of them
+      SANS: [localhost, 127.0.0.1, pi3.example.com, pi5.example.com, mac.example.com]
     Users:
       Count: 1
