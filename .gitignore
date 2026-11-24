@@ -36,3 +36,8 @@ chaincode/diagnostic-logs/fabric-telehealth-audit
 .idea/
 network/multi-org/.nodes.env
 caliper-workspace/results/
+
+# Role rotation: generated per configuration
+network/multi-org/.current-config
+caliper-workspace/rotation-config.json
+__pycache__/
